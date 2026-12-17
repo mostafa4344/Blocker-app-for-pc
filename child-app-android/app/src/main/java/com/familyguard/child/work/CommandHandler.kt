@@ -36,8 +36,11 @@ object CommandHandler {
     }
 
     private fun unlink(context: Context) {
-        // Parent revoked this device. Stop managing: clear the credential and stop
-        // the service. (The persistent notification disappears because management ended.)
+        // Parent revoked this device. Stop managing: release any owner-level locks
+        // (so the app can now be removed), clear the credential, stop web filtering,
+        // and stop the service. (The persistent notification disappears with it.)
+        runCatching { com.familyguard.child.admin.AdminPolicy.relaxHardening(context) }
+        runCatching { com.familyguard.child.webfilter.WebFilterController.stop(context) }
         SecureStore(context).clear()
         context.stopService(Intent(context, GuardForegroundService::class.java))
     }

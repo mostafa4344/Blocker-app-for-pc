@@ -47,7 +47,10 @@ dependencies {
     implementation("org.json:json:20240303")
     // QR scanning for enrollment:
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    // FCM (add google-services.json + enable the plugin above):
-    // implementation(platform("com.google.firebase:firebase-bom:33.3.0"))
-    // implementation("com.google.firebase:firebase-messaging-ktx")
+    // FCM push wake. The dependency is always present so FcmService compiles.
+    // FCM only becomes LIVE once you add app/google-services.json and enable the
+    // `com.google.gms.google-services` plugin at the top of this file (see
+    // docs/11-FIREBASE-SETUP.md). Until then the app falls back to polling.
+    implementation(platform("com.google.firebase:firebase-bom:33.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

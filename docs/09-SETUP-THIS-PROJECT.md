@@ -52,7 +52,7 @@ supabase secrets set \
   ENROLLMENT_TOKEN_TTL_MINUTES=15 \
   DEVICE_JWT_TTL_DAYS=30 \
   --project-ref eihaavfsupquzdxcixjb
-# FCM_SERVER_KEY is only needed once you add Firebase (push). Skip for now.
+# FCM_SERVICE_ACCOUNT is only needed once you add Firebase push (docs/11). Skip for now.
 ```
 
 > `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided

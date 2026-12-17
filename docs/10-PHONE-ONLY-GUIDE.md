@@ -58,7 +58,7 @@ Edge Functions → **Secrets** (Manage secrets) → নিচেরগুলো 
 > (এই DEVICE_JWT_SECRET আমি আপনার জন্য random বানিয়ে দিয়েছি। চাইলে নিজের একটা
 > লম্বা random লেখাও দিতে পারেন। `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 > `SUPABASE_SERVICE_ROLE_KEY` Supabase নিজেই দেয় — ওগুলো দিতে হবে না।)
-> `FCM_SERVER_KEY` এখন লাগবে না (push পরে)।
+> `FCM_SERVICE_ACCOUNT` এখন লাগবে না (push পরে — docs/11 দেখুন)।
 
 ---
 

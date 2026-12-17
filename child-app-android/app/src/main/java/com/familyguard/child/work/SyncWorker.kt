@@ -51,7 +51,16 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
 
         return api.sync(payload).fold(
             onSuccess = { body ->
-                body.optJSONObject("policy")?.let { policyStore.save(it) }
+                body.optJSONObject("policy")?.let {
+                    policyStore.save(it)
+                    // Reconcile the on-device web filter with the (possibly new) policy.
+                    runCatching {
+                        com.familyguard.child.webfilter.WebFilterController.apply(
+                            applicationContext,
+                            com.familyguard.child.policy.PolicyMapper.fromJson(policyStore.load()),
+                        )
+                    }
+                }
                 val commands = body.optJSONArray("commands") ?: JSONArray()
                 val handled = CommandHandler.handle(applicationContext, commands)
                 if (handled.isNotEmpty() && SecureStore(applicationContext).isEnrolled) {

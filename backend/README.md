@@ -27,7 +27,8 @@ backend/
 3. Install the Supabase CLI and link: `supabase link --project-ref <ref>`.
 4. Set function secrets (do NOT hardcode):
    ```
-   supabase secrets set DEVICE_JWT_SECRET=... FCM_SERVER_KEY=... SUPABASE_SERVICE_ROLE_KEY=...
+   supabase secrets set DEVICE_JWT_SECRET=... SUPABASE_SERVICE_ROLE_KEY=...
+   # Optional push (later): FCM_SERVICE_ACCOUNT="$(cat service-account.json)"  # see docs/11-FIREBASE-SETUP.md
    ```
 5. Deploy functions: `supabase functions deploy enroll-device device-sync device-heartbeat push-command`.
 6. Verify RLS with the test checklist at the top of `policies.sql` **before** any real data.

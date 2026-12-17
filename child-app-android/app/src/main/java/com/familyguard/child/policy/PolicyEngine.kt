@@ -69,4 +69,5 @@ data class Policy(
     val locationEnabled: Boolean,
     val webFilterLevel: String,    // off | moderate | strict
     val appRules: Map<String, AppRule>,
+    val blockedDomains: List<String> = emptyList(),  // parent's custom web blocks
 )

@@ -4,6 +4,9 @@ import android.app.admin.DeviceAdminReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import com.familyguard.child.service.GuardForegroundService
+import com.familyguard.child.work.SyncWorker
 
 /**
  * Device Admin receiver — the hook that provides removal resistance.
@@ -20,8 +23,12 @@ import android.content.Intent
 class GuardDeviceAdminReceiver : DeviceAdminReceiver() {
 
     override fun onEnabled(context: Context, intent: Intent) {
-        // Admin granted — ensure the persistent status service is running.
-        // TODO(phase1): startForegroundService(GuardForegroundService)
+        // Admin granted — make sure the persistent status service is running and
+        // apply the strongest hardening our rights allow (owner-level if provisioned).
+        val svc = Intent(context, GuardForegroundService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(svc)
+        else context.startService(svc)
+        AdminPolicy.applyHardening(context)
     }
 
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
@@ -30,7 +37,18 @@ class GuardDeviceAdminReceiver : DeviceAdminReceiver() {
     }
 
     override fun onDisabled(context: Context, intent: Intent) {
-        // Admin removed. TODO(phase1): report this state up so the parent sees it.
+        // Admin removed. Nudge a sync so the backend's last_seen reflects the change
+        // promptly; sustained silence is what surfaces "protection removed" to the
+        // parent (heartbeat-loss detection — see docs/02-SECURITY.md).
+        runCatching { SyncWorker.syncNow(context) }
+    }
+
+    /** Device Owner provisioning finished (QR / ADB). Lock things down immediately. */
+    override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
+        AdminPolicy.applyHardening(context)
+        val svc = Intent(context, GuardForegroundService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(svc)
+        else context.startService(svc)
     }
 
     companion object {

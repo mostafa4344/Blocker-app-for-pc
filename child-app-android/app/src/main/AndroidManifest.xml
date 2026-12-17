@@ -65,6 +65,17 @@
                 android:value="parental_control_persistent_status" />
         </service>
 
+        <!-- On-device DNS web filter. Protected by BIND_VPN_SERVICE so only the
+             system can bind it (standard for a VpnService). -->
+        <service
+            android:name=".webfilter.WebFilterVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
         <!-- Device Admin receiver (removal resistance). -->
         <receiver
             android:name=".admin.GuardDeviceAdminReceiver"
@@ -76,8 +87,22 @@
             <intent-filter>
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
                 <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
             </intent-filter>
         </receiver>
+
+        <!-- Device Owner provisioning handshake (Android 10+ QR / NFC setup). -->
+        <activity
+            android:name=".admin.ProvisioningActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Restart the persistent service after reboot. -->
         <receiver android:name=".service.BootReceiver" android:exported="true">
@@ -86,10 +111,10 @@
             </intent-filter>
         </receiver>
 
-        <!-- FCM wake receiver (silent "sync now" nudges).
-             Enable once Firebase is configured (google-services.json + plugin +
-             firebase-messaging dependency) and the FcmService class is uncommented. -->
-        <!--
+        <!-- FCM wake receiver (silent "sync now" nudges). The firebase-messaging
+             dependency makes this compile; it only delivers messages once Firebase
+             is configured (google-services.json + the google-services plugin).
+             Until then it is dormant and the app syncs on its WorkManager schedule. -->
         <service
             android:name=".work.FcmService"
             android:exported="false">
@@ -97,7 +122,6 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-        -->
 
 
     </application>

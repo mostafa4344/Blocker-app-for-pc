@@ -22,6 +22,13 @@ object PolicyMapper {
                 apps[pkg] = AppRule(action, limit)
             }
         }
+        val domains = ArrayList<String>()
+        rules.optJSONArray("blockedDomains")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val d = arr.optString(i).trim()
+                if (d.isNotBlank()) domains.add(d)
+            }
+        }
         return Policy(
             version = j.optLong("version", -1),
             dailyLimitMin = if (j.isNull("daily_limit_min")) null else j.optInt("daily_limit_min"),
@@ -30,6 +37,7 @@ object PolicyMapper {
             locationEnabled = j.optBoolean("location_enabled", false),
             webFilterLevel = j.optString("web_filter_level", "moderate"),
             appRules = apps,
+            blockedDomains = domains,
         )
     }
 

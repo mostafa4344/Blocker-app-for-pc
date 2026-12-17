@@ -2,6 +2,24 @@
 
 ## Progress log
 
+- **v0.4** — Phase 3 (web filtering, push, strong removal resistance) coded:
+  - **Web filtering**: `WebFilterVpnService` — an on-device DNS "sinkhole" (local
+    VpnService). DNS is routed to a family-safe resolver (CleanBrowsing Family) that
+    blocks adult/malware and forces SafeSearch + YouTube Restricted; a custom
+    blocked-domains list (parent-set) is enforced locally as NXDOMAIN. One-time VPN
+    consent in `PermissionsActivity`; auto-started/stopped to match policy. Parent
+    web gets a "block these websites" editor. Honest limits: DoH/DoT bypass, IPv6.
+  - **FCM push**: `FcmService` live (compiles via `firebase-messaging` dep);
+    `push-command` rewritten to the **FCM HTTP v1 API** (service-account OAuth2),
+    no-op until `FCM_SERVICE_ACCOUNT` is set. Setup in docs/11. Polling is the
+    fallback so nothing breaks without it.
+  - **Device Owner**: `AdminPolicy` applies owner-level hardening
+    (`setUninstallBlocked`, DISALLOW_FACTORY_RESET/SAFE_BOOT/ADD_USER) when
+    provisioned; `ProvisioningActivity` handles the Android 10+ QR handshake;
+    `relaxHardening()` on unlink so the app is never stuck. ADB + QR setup in
+    docs/12. Device Admin path still works for the normal enrollment flow.
+  - ⚠️ Not yet compiled/device-tested with these features (no Android SDK here);
+    the CI Android workflow builds the APK on push.
 - **v0.3** — Phase 2 (device-side enforcement) written:
   - `UsageTracker` (foreground app + per-app usage via UsageStatsManager),
     `PolicyMapper`, `Enforcer` run every 2s by the foreground service.

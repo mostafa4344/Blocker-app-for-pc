@@ -59,6 +59,12 @@ class GuardForegroundService : Service() {
             running = true
             handler.post(tick)
             SyncWorker.schedule(applicationContext)
+            // Bring the web filter in line with the cached policy (if already consented).
+            runCatching {
+                val policy = com.familyguard.child.policy.PolicyMapper.fromJson(
+                    com.familyguard.child.policy.PolicyStore(applicationContext).load())
+                com.familyguard.child.webfilter.WebFilterController.apply(applicationContext, policy)
+            }
         }
         return START_STICKY
     }

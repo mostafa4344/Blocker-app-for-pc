@@ -41,5 +41,6 @@
     <string name="perm_usage">Usage access — so screen-time limits and reports work.</string>
     <string name="perm_overlay">Display over other apps — so the time-up screen can appear.</string>
     <string name="perm_notif">Notifications — for the always-on status notice.</string>
+    <string name="perm_webfilter">Safe browsing — filters adult/unsafe sites and forces SafeSearch (a simple on-device VPN; it does not read page content).</string>
     <string name="perm_grant">Grant</string>
 </resources>

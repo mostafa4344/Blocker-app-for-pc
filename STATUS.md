@@ -1,6 +1,6 @@
 # Project status — honest completion
 
-Updated: 2026-10-16. This is a candid snapshot, not marketing. "Done" means the
+Updated: 2026-12-17. This is a candid snapshot, not marketing. "Done" means the
 code is written and (where possible here) verified; it does **not** mean tested on
 real devices at scale.
 
@@ -12,9 +12,10 @@ real devices at scale.
 | Backend schema + RLS | ✅ Written | 90% | not yet run on a live DB (you run `setup_all.sql`) |
 | Edge Functions | ✅ Written | 80% | not deployed/tested (needs your CLI); rate-limiting TODO |
 | Parent web | ✅ Builds | 75% | auth, children, enroll QR, policy editor, usage, location, commands |
-| Android child app | ✅ Written | 60% | compiles target; **not built/tested on a device here** (no SDK) |
-| Push (FCM) | 🟡 Stubbed | 20% | code ready; needs your `google-services.json` |
-| Web content filtering | 🔲 Designed | 10% | VPNService/DNS approach documented, not coded |
+| Android child app | ✅ Written | 70% | prior APK built green in CI; new features below not yet device-tested |
+| Push (FCM) | ✅ Coded | 70% | FcmService live + backend HTTP v1 sender; needs your `google-services.json` + service-account secret to go live (docs/11) |
+| Web content filtering | ✅ Coded | 60% | on-device DNS filter (VpnService) → family-safe resolver + SafeSearch + custom domain blocks (docs limits: DoH bypass, IPv6) |
+| Device Owner (strong uninstall block) | ✅ Coded | 55% | owner hardening (uninstall/factory-reset/safe-boot blocked) + QR/ADB provisioning (docs/12); Device Admin path works today |
 | Scale / load / abuse | 🔲 Designed | 5% | roadmap phase 5 |
 | Security review / pen-test | 🔲 Not started | 0% | required before public launch |
 | Play Store submission | 🔲 Your step | 0% | listing, Data Safety, review |
@@ -40,8 +41,11 @@ Exact steps for 1–2 are in `docs/09-SETUP-THIS-PROJECT.md` (filled in for your
 
 ## Known gaps / next engineering (not blockers to trying it)
 - Edge Functions need rate limiting + input validation (zod) before real traffic.
-- Web filtering (SafeSearch/DNS or VPNService) not implemented.
-- Device Owner provisioning (QR/zero-touch) not implemented — only Device Admin.
+- Web filtering is DNS-based: apps using DNS-over-HTTPS/TLS can bypass it unless the
+  phone is in Device Owner mode (which can disable private DNS); IPv6-only networks
+  aren't filtered by this build. Documented in docs/02 + docs/12.
+- FCM is wired but dormant until you add Firebase config (docs/11); until then the
+  app syncs on its 15-min WorkManager schedule (still functional, just higher latency).
 - No automated tests yet beyond the web build check in CI.
 - Per-app time limits: data model supports them; enforcement is block-only so far.
 

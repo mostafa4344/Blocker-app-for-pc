@@ -18,6 +18,7 @@ export default function ChildDetail() {
   const [usage, setUsage] = useState([]);
   const [lastLoc, setLastLoc] = useState(null);
   const [blockPkg, setBlockPkg] = useState("");
+  const [blockDomain, setBlockDomain] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -84,6 +85,30 @@ export default function ChildDetail() {
   function removeBlock(pkg) {
     const apps = (policy?.rules?.apps ?? []).filter((a) => a.pkg !== pkg);
     setField("rules", { ...(policy.rules ?? {}), apps });
+  }
+
+  function blockedDomains() {
+    return policy?.rules?.blockedDomains ?? [];
+  }
+  function normalizeDomain(d) {
+    // Accept "https://site.com/x" or "www.Site.com" -> "site.com"
+    return d.trim().toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/^www\./, "")
+      .split("/")[0]
+      .split("?")[0];
+  }
+  function addDomain() {
+    const d = normalizeDomain(blockDomain);
+    if (!d || !d.includes(".")) return;
+    const list = blockedDomains();
+    if (list.includes(d)) { setBlockDomain(""); return; }
+    setField("rules", { ...(policy.rules ?? {}), blockedDomains: [...list, d] });
+    setBlockDomain("");
+  }
+  function removeDomain(d) {
+    const list = blockedDomains().filter((x) => x !== d);
+    setField("rules", { ...(policy.rules ?? {}), blockedDomains: list });
   }
 
   async function save() {
@@ -159,9 +184,28 @@ export default function ChildDetail() {
         <select value={policy.web_filter_level ?? "moderate"}
           onChange={(e) => setField("web_filter_level", e.target.value)}>
           <option value="off">Off</option>
-          <option value="moderate">Moderate (SafeSearch)</option>
-          <option value="strict">Strict</option>
+          <option value="moderate">Moderate — block adult/malware + force SafeSearch</option>
+          <option value="strict">Strict — moderate + extra adult/proxy blocklist</option>
         </select>
+        <p style={{ color: "#888", fontSize: 13, marginTop: 8 }}>
+          On the child's phone this runs as a simple on-device DNS filter (a local VPN the
+          child consents to once). It does not read page content. Sites that use their own
+          encrypted DNS may bypass it unless the phone is in Device Owner mode.
+        </p>
+
+        <h4 style={{ marginBottom: 4 }}>Also block these websites</h4>
+        {blockedDomains().length === 0 && <p style={{ color: "#888" }}>None added.</p>}
+        {blockedDomains().map((d) => (
+          <div key={d} style={{ display: "flex", justifyContent: "space-between" }}>
+            <code>{d}</code>
+            <button onClick={() => removeDomain(d)}>Remove</button>
+          </div>
+        ))}
+        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <input placeholder="e.g. example.com" value={blockDomain}
+            onChange={(e) => setBlockDomain(e.target.value)} style={{ flex: 1 }} />
+          <button onClick={addDomain}>Add</button>
+        </div>
       </section>
 
       <section style={box}>

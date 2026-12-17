@@ -12,6 +12,9 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.TextView
 import com.familyguard.child.R
+import com.familyguard.child.policy.PolicyMapper
+import com.familyguard.child.policy.PolicyStore
+import com.familyguard.child.webfilter.WebFilterController
 
 /**
  * Walks the user through the special accesses the enforcement features need.
@@ -40,6 +43,26 @@ class PermissionsActivity : Activity() {
                 requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
             }
         }
+        findViewById<Button>(R.id.grantWebfilter).setOnClickListener {
+            val consent = WebFilterController.consentIntent(this)
+            if (consent != null) {
+                startActivityForResult(consent, REQ_VPN)   // first time: system VPN dialog
+            } else {
+                applyWebFilterFromPolicy()                 // already granted: start now
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_VPN && resultCode == RESULT_OK) applyWebFilterFromPolicy()
+    }
+
+    /** Start the web filter using whatever level the current cached policy says. */
+    private fun applyWebFilterFromPolicy() {
+        val policy = PolicyMapper.fromJson(PolicyStore(this).load())
+        WebFilterController.apply(this, policy)
+        refresh()
     }
 
     override fun onResume() {
@@ -51,6 +74,8 @@ class PermissionsActivity : Activity() {
         findViewById<TextView>(R.id.usageStatus).text = mark(hasUsageAccess())
         findViewById<TextView>(R.id.overlayStatus).text = mark(Settings.canDrawOverlays(this))
         findViewById<TextView>(R.id.notifStatus).text = mark(hasNotifPermission())
+        // Web-filter consent granted = ✓ (the actual VPN runs only when policy wants it).
+        findViewById<TextView>(R.id.webfilterStatus).text = mark(!WebFilterController.needsConsent(this))
     }
 
     private fun mark(ok: Boolean) = if (ok) "✓" else "✗"
@@ -71,5 +96,9 @@ class PermissionsActivity : Activity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    companion object {
+        private const val REQ_VPN = 42
     }
 }
